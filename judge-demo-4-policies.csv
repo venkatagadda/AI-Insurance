@@ -1,0 +1,5 @@
+Policy ID,Segment,Exposure (old),Coverage (old),Deductible (old),Territory (old),Risk tier (old),Old premium $,Exposure (new),Coverage (new),Deductible (new),Territory (new),Risk tier (new),New premium $
+SYN-101,Coastal,14,Basic,500,Coastal,Elevated,,14,Basic,500,Coastal,Elevated,
+SYN-102,Rural,38,Basic,1000,Rural,Preferred,,38,Basic,1000,Rural,Preferred,
+SYN-103,Inland,27,Basic,500,Inland,Standard,,27,Basic,500,Inland,Elevated,
+SYN-104,Coastal,32,Basic,500,Coastal,Standard,,32,Basic,500,Coastal,Standard,

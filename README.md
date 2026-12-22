@@ -18,6 +18,7 @@ Open http://127.0.0.1:8765/ and choose **P&C portfolio** or **Auto policies**. O
 - Ask “Set SUV factor to 1.15” on the auto page. Seven premiums fall, 23 remain unchanged and the total becomes $51,219.43. **Scenario lab** can combine factors and impose a cap against old premiums. New terms stay fixed. New chat clears conversation context. Reset to new clears a custom simulation.
 - **Reports & evidence** exports the active data as CSV or a printable report. The PDF briefs cover the original samples.
 - **Import CSV** provides the template for the active portfolio. Use fictional inputs only. Match headers, categories and units exactly. Supply unique IDs from SYN-001 to SYN-999 or AUTO-001 to AUTO-999. Use plain numbers without currency symbols or thousands separators. If a reference premium is supplied, it must match the recalculated amount. Leave reference cells empty to calculate them. Files stay in that browser tab. Switching pages or reloading resets the session.
+- For a short judge demo, import `judge-demo-4-policies.csv`. It loads four fictional policies, recalculates both old and new premiums, and leaves the AI explanation feature available. Ask “How many premiums increased?” and enable AI explanations for a plain-English interpretation.
 
 ## Upload to GitHub
 

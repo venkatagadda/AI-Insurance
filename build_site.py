@@ -2,7 +2,7 @@ from pathlib import Path
 import json, re
 import shutil
 def publish(car):
-    html=Path('auto.html' if car else 'Copilot.html').read_text()
+    html=Path('auto.html' if car else 'Copilot.html').read_text(encoding='utf-8')
     html=html.replace('href="Copilot.html"', 'href="./"')
     start=html.index('const rows=')+len('const rows=')
     rows,end=json.JSONDecoder().raw_decode(html,start)
@@ -42,7 +42,7 @@ def publish(car):
     </style>""")
     html=html.replace('Try Chrome on localhost','Open this page directly in Chrome')
     assert not any(x in html for x in ['Ollama','localhost','/interpret','Run ID','synthetic.xlsx','127.0.0.1','http://','https://','fetch('])
-    Path('docs','auto.html' if car else 'index.html').write_text(html)
+    Path('docs','auto.html' if car else 'index.html').write_text(html,encoding='utf-8')
 
 if __name__=='__main__':
     Path('docs').mkdir(exist_ok=True)

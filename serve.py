@@ -11,12 +11,13 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,content,kind):
         self.send_response(200)
         self.send_header('Content-Type',kind)
+        self.send_header('X-Dashboard-Path',str(DASHBOARD))
         self.end_headers()
         self.wfile.write(content)
 
     def do_GET(self):
         file=urlsplit(self.path).path
-        types={'/auto.html':'text/html; charset=utf-8','/auto-evidence.pdf':'application/pdf','/synthetic-auto.csv':'text/csv'}
+        types={'/factor-audit.js':'application/javascript; charset=utf-8','/auto.html':'text/html; charset=utf-8','/auto-evidence.pdf':'application/pdf','/synthetic-auto.csv':'text/csv'}
         if file in types:
             target=DASHBOARD.with_name(file[1:])
             if target.is_file():return self.reply(target.read_bytes(),types[file])
@@ -30,10 +31,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         if not DASHBOARD.is_file():
             return self.send_error(404, "Extract Copilot.html and serve.py into the same folder")
-        self.reply(DASHBOARD.read_bytes(),'text/html; charset=utf-8')
+        content=DASHBOARD.read_bytes().replace(b'</html>',b'<script src="/factor-audit.js"></script></html>')
+        self.reply(content,'text/html; charset=utf-8')
 
     def do_POST(self):
-        if (self.path!='/interpret' or self.headers.get('Origin')!='http://127.0.0.1:8765'
+        if (self.path!='/interpret' or self.headers.get('Origin')!='http://127.0.0.1:8777'
                 or self.headers.get('Content-Type')!='application/json'):
             return self.send_error(403)
         try:
@@ -42,7 +44,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error(413)
             evidence=json.loads(self.rfile.read(size))['evidence']
             body=dict(model=os.getenv('OLLAMA_MODEL','llama3.2:3b'),stream=False,
-                      system='Explain synthetic insurance evidence in two plain English sentences. Use only the supplied evidence. Distinguish observed, model and non-rating effects. Mention uncertainty if evidence is insufficient. Never approve, quote or recommend a rate. Do not add figures.',
+                      system='Explain the supplied synthetic insurance evidence in two plain English sentences. Then add an exact heading “Factors affected for this policy” and list each affected factor with INCREASED/DECREASED/UNCHANGED and its percentage in brackets. Include the old and new premium calculations. Distinguish observed, model and non-rating effects. Never approve, quote or recommend a rate.',
                       prompt=evidence,options=dict(temperature=0,num_predict=160))
             req=Request('http://127.0.0.1:11434/api/generate',data=json.dumps(body).encode(),headers={'Content-Type':'application/json'})
             with urlopen(req,timeout=90) as response:
@@ -55,10 +57,10 @@ if __name__=='__main__':
     if not DASHBOARD.is_file():
         raise SystemExit("Extract the entire ZIP before running serve.py. Copilot.html must be beside serve.py.")
     try:
-        server = ThreadingHTTPServer(('127.0.0.1',8765),Handler)
+        server = ThreadingHTTPServer(('127.0.0.1',8777),Handler)
     except OSError as exc:
-        raise SystemExit(f"Could not start the local server on port 8765. Close any earlier copy and retry. {exc}")
-    print('Open http://127.0.0.1:8765 in Chrome. Leave this window open. Press Ctrl+C to stop.',flush=True)
+        raise SystemExit(f"Could not start the local server on port 8777. Close any earlier copy and retry. {exc}")
+    print('Open http://127.0.0.1:8777 in Chrome. Leave this window open. Press Ctrl+C to stop.',flush=True)
     with server:
         try:
             server.serve_forever()

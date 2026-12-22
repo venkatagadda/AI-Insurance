@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#162c3c;font:15px/1.5 system-ui}header{background:#102d3f;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}b{font-size:19px}small,label{font-size:12px;letter-spacing:.06em;font-weight:600}header small{color:#9fdfd6}main{max-width:1420px;margin:auto;padding:26px 4%}h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.04em;margin:0}p{margin:4px 0 18px;color:#526878}.stats,.grid,form,nav{display:flex;gap:12px}.stats{margin:22px 0;flex-wrap:wrap}.stats div,article,aside{background:white;border:1px solid #dbe3e6;border-radius:15px;padding:18px}.stats div{flex:1;min-width:155px}.stats strong{display:block;font-size:23px;letter-spacing:-.03em}label{color:#516978}.grid{gap:20px}article{width:59%}aside{flex:1;min-width:0;display:flex;flex-direction:column}h2{font-size:19px;margin:0 0 12px}button,input{font:inherit;padding:9px 12px;border:1px solid #d7e2e6;border-radius:9px;background:white;color:#165461;cursor:pointer}button{font-size:13px;font-weight:600}button:hover,.active,form button{background:#076e68;color:white}nav{flex-wrap:wrap;gap:6px}.scroll{overflow:auto;height:430px;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:11px 8px;border-bottom:1px solid #edf1f2}th{position:sticky;top:0;background:#eef4f6;color:#526878}td:first-child,th:first-child{text-align:left}tr[data-i]{cursor:pointer}tr:hover{background:#f1faf8}.up{color:#ae421b}.down{color:#00786b}#log{height:335px;overflow:auto;flex:auto}#log div{background:#eff5f6;border-radius:12px;padding:13px;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}#log .ask{background:#105e60;color:white;margin-left:15%}form{margin-top:10px}input{flex:1;min-width:0;cursor:text}details{margin-top:18px;font-size:14px}summary{cursor:pointer;font-weight:600}@media(max-width:950px){.grid{flex-direction:column-reverse}article,aside{width:100%}header small{max-width:50%}.stats strong{font-size:19px}}
 .voiceBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
-.voiceBar button{display:inline-flex;align-items:center;gap:6px;padding:8px 11px}
+.voiceBar button{display:inline-flex;align-items:center;gap=6px;padding:8px 11px}
 .voiceBar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .voiceBar label{display:flex;align-items:center;letter-spacing:0;font-size:13px;gap:6px;cursor:pointer}
 .voiceBar input{cursor:pointer;accent-color:#076e68;margin:0;width:16px;height:16px}
@@ -124,7 +124,7 @@ function spokenText(answerText){
  if(selected){
    const x=selected
    const movement=x[delta]===0?'stayed at '+money(x[cur]):
-     'went '+(x[delta]>0?'up':'down')+' by '+money(Math.abs(x[delta]))+', or '+x['Change %'].replace(/^[+-]/,'')+', to '+money(x[cur])
+     'went '+(x[delta]>0?'up':'down')+' by '+money(Math.abs(x[delta]))+', or '+x['Change %'].replace(/^[+-]/,'')+', to '+money(x[cur]
    const driver=(x['Largest driver']||'None').replace(/ (?:impact )?\$$/,'')
    text=x[id]+', '+x.Segment+'. The premium '+movement+'. Severity is '+x[mat]+'.'
    if(driver!=='None')text+=' The largest driver was '+driver+', at '+money(x['Largest driver impact $'])+'.'
@@ -231,55 +231,70 @@ const voice=(()=>{
    if(recording){cancel();notify('Canceled. No question sent.');return}
    if(!canTalk)return
    cancel()
-   try{
-     const rec=new Recognition()
-     recording=rec
-     rec.lang='en-US'
-     rec.continuous=false
-     rec.interimResults=true
-     rec.maxAlternatives=1
-     let finalText=''
-     rec.onstart=()=>{if(rec===recording)notify('Listening… Try “Explain policy thirty”.')}
-     rec.onresult=event=>{
-       if(rec!==recording)return
-       const results=Array.from(event.results)
-       const transcript=results.map(result=>result[0].transcript.trim()).join(' ').trim()
-       finalText=results.filter(result=>result.isFinal).map(result=>result[0].transcript.trim()).join(' ').trim()
-       notify('Heard “'+transcript+'”')
-       if(finalText){try{rec.stop()}catch{}}
-     }
-     rec.onerror=event=>{
-       if(rec!==recording)return
-       const messages={
-         'not-allowed':'Microphone access was denied. Allow it in site settings or type your question.',
-         'service-not-allowed':'Speech recognition is blocked. Try a supported browser on localhost or type your question.',
-         'no-speech':'No speech detected. Tap Talk to try again.',
-         'audio-capture':'No microphone available. Check your audio input or type your question.',
-         'network':'Speech recognition could not connect. Check your connection or type your question.',
-         'language-not-supported':'English speech recognition is unavailable on this device.'
+   notify('Waiting for microphone permission…')
+   ;(async()=>{
+     let permissionStream=null
+     try{
+       if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+         permissionStream=await navigator.mediaDevices.getUserMedia({audio:true})
+         permissionStream.getTracks().forEach(track=>track.stop())
        }
-       cancel()
-       notify(messages[event.error]||'Voice input stopped. Please try again or type your question.',true)
-     }
-     rec.onend=()=>{
-       if(recording!==rec)return
-       clearTimeout(timer)
-       recording=null
+       const rec=new Recognition()
+       recording=rec
+       rec.lang='en-US'
+       rec.continuous=false
+       rec.interimResults=true
+       rec.maxAlternatives=1
+       let finalText=''
+       rec.onstart=()=>{if(rec===recording)notify('Listening… Try “Explain policy thirty”.')}
+       rec.onresult=event=>{
+         if(rec!==recording)return
+         const results=Array.from(event.results)
+         const transcript=results.map(result=>result[0].transcript.trim()).join(' ').trim()
+         finalText=results.filter(result=>result.isFinal).map(result=>result[0].transcript.trim()).join(' ').trim()
+         notify('Heard “'+transcript+'”')
+         if(finalText){try{rec.stop()}catch{}}
+       }
+       rec.onerror=event=>{
+         if(rec!==recording)return
+         const messages={
+           'not-allowed':'Microphone access was denied. Open the browser address-bar site controls, allow Microphone, then tap Talk again.',
+           'service-not-allowed':'Speech recognition is blocked. Allow Microphone in the browser site controls, then try again.',
+           'no-speech':'No speech detected. Tap Talk to try again.',
+           'audio-capture':'No microphone available. Check Windows Sound settings and your selected input device.',
+           'network':'Chrome’s online speech service could not connect. Press Win+H in the question box to use Windows dictation, or type your question.',
+           'language-not-supported':'English speech recognition is unavailable on this device.'
+         }
+         cancel()
+         notify(messages[event.error]||'Voice input stopped. Please try again or type your question.',true)
+       }
+       rec.onend=()=>{
+         if(recording!==rec)return
+         clearTimeout(timer)
+         recording=null
+         controls()
+         if(!finalText)return notify('No question recognized. Tap Talk to try again.')
+         if(finalText.length>q.maxLength)return notify('Please ask a shorter question.',true)
+         ask(finalText,true)
+       }
        controls()
-       if(!finalText)return notify('No question recognized. Tap Talk to try again.')
-       if(finalText.length>q.maxLength)return notify('Please ask a shorter question.',true)
-       ask(finalText,true)
+       notify('Waiting for speech recognition…')
+       timer=setTimeout(()=>{
+         if(recording===rec){cancel();notify('Voice input timed out. Tap Talk to try again.')}
+       },30000)
+       rec.start()
+     }catch(error){
+       if(permissionStream){permissionStream.getTracks().forEach(track=>track.stop())}
+       cancel()
+       if(error&&error.name==='NotAllowedError'){
+         notify('Microphone is blocked. In the browser address bar, open Site controls, set Microphone to Allow, then tap Talk again.',true)
+       }else if(error&&error.name==='NotFoundError'){
+         notify('No microphone was found. Connect or enable a microphone in Windows Sound settings, then try again.',true)
+       }else{
+         notify('Could not start the microphone. Allow microphone access in browser site controls, then tap Talk again.',true)
+       }
      }
-     controls()
-     notify('Waiting for microphone access…')
-     timer=setTimeout(()=>{
-       if(recording===rec){cancel();notify('Voice input timed out. Tap Talk to try again.')}
-     },30000)
-     rec.start()
-   }catch{
-     cancel()
-     notify('Could not start the microphone. Try Chrome on localhost or type your question.',true)
-   }
+   })()
  }
  mic.onclick=start
  play.onclick=()=>utterance?cancel():read()

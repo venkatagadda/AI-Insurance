@@ -7,6 +7,7 @@ from serve import Handler
 MOCK = """
 window.audio=[];
 window.recCount=0;
+Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>({getTracks:()=>[{stop(){}}]})}});
 class FakeMic {
   start(){window.recCount++;window.mic=this;this.onstart()}
   result(text,final=true){
