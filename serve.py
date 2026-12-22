@@ -11,6 +11,9 @@ class Handler(BaseHTTPRequestHandler):
     def reply(self,content,kind):
         self.send_response(200)
         self.send_header('Content-Type',kind)
+        self.send_header('Cache-Control','no-store, no-cache, must-revalidate, max-age=0')
+        self.send_header('Pragma','no-cache')
+        self.send_header('Expires','0')
         self.send_header('X-Dashboard-Path',str(DASHBOARD))
         self.end_headers()
         self.wfile.write(content)
@@ -19,7 +22,7 @@ class Handler(BaseHTTPRequestHandler):
         file=urlsplit(self.path).path
         types={'/factor-audit.js':'application/javascript; charset=utf-8','/auto.html':'text/html; charset=utf-8','/auto-evidence.pdf':'application/pdf','/synthetic-auto.csv':'text/csv'}
         if file in types:
-            target=DASHBOARD.with_name(file[1:])
+            target=DASHBOARD.with_name(file[1:].split('?')[0])
             if target.is_file():return self.reply(target.read_bytes(),types[file])
             return self.send_error(404)
         if urlsplit(self.path).path == "/evidence.pdf":
@@ -31,7 +34,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(404)
         if not DASHBOARD.is_file():
             return self.send_error(404, "Extract Copilot.html and serve.py into the same folder")
-        content=DASHBOARD.read_bytes().replace(b'</html>',b'<script src="/factor-audit.js"></script></html>')
+        script_version = str(int(DASHBOARD.with_name('factor-audit.js').stat().st_mtime))
+        content=DASHBOARD.read_bytes().replace(b'</html>',('<script src="/factor-audit.js?v='+script_version+'"></script></html>').encode())
         self.reply(content,'text/html; charset=utf-8')
 
     def do_POST(self):

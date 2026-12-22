@@ -256,14 +256,39 @@ function button(parent,t,fn){let b=document.createElement('button');b.textConten
 views.forEach((t,i)=>button(tabs,t,()=>show(i)));show(0)
 function detail(x){
  let steps=Object.keys(x).filter(k=>/ rate \$| selection impact \$|^Exposure impact/.test(k)&&x[k])
- return x[id]+' · '+x.Segment+' · '+x[mat]+'\n'+money(x[old])+' → '+money(x[cur])+' ('+money(x[delta])+', '+x['Change %']+')\n'+(book.auto?describeCar(x)+'\n':'')+x.Terms+'\n\nRating update '+money(x[rate])+' ('+x['Rate only %']+', '+x['Rate only materiality']+') · Other changes '+money(x[delta]-x[rate])+'\n'+['Exposure impact $',...steps.filter(k=>k.includes(' rate ')),...steps.filter(k=>k.includes(' selection '))].filter(k=>x[k]).map(k=>k.slice(0,-1)+money(x[k])).join('\n')+'\nReconciliation residual '+money(Math.round((x[delta]-steps.reduce((n,k)=>n+x[k],0))*100)/100)+'\n\nHypothetical vs new\n'+sc.map(s=>s+' '+money(x[key(s)])+' ('+money(x[s+' change vs current $'])+', '+x[s+' change vs current %']+')').join('\n')
+ let factorDetails=attrs.map(k=>{
+  let oldValue=term(x,k,true)
+  let newValue=term(x,k)
+  let oldFactor=k==='Exposure'?1:book.factors[k+': '+oldValue][0]
+  let newFactor=k==='Exposure'?1:book.factors[k+': '+newValue][1]
+  let pct=oldFactor?100*(newFactor-oldFactor)/oldFactor:0
+  let status=Math.abs(pct)<.005?'Unchanged':pct>0?'Increased':'Decreased'
+  let formattedPct=(pct>=0?'+':'')+pct.toFixed(2)+'%'
+  let oldLabel=k==='Exposure'?num(oldValue):oldValue
+  let newLabel=k==='Exposure'?num(newValue):newValue
+  return (k==='Tier'?'Risk tier':k)+': '+oldLabel+' → '+newLabel+' · Factor: '+oldFactor.toFixed(2)+' → '+newFactor.toFixed(2)+' · '+status+' · '+formattedPct
+ }).join('\n')
+ return x[id]+' · '+x.Segment+' · '+x[mat]+'\n'+money(x[old])+' → '+money(x[cur])+' ('+money(x[delta])+', '+x['Change %']+')\n'+(book.auto?describeCar(x)+'\n':'')+'\nFactor audit\n'+factorDetails+'\n\nRating update '+money(x[rate])+' ('+x['Rate only %']+', '+x['Rate only materiality']+') · Other changes '+money(x[delta]-x[rate])+'\n'+['Exposure impact $',...steps.filter(k=>k.includes(' rate ')),...steps.filter(k=>k.includes(' selection '))].filter(k=>x[k]).map(k=>k.slice(0,-1)+money(x[k])).join('\n')+'\nReconciliation residual '+money(Math.round((x[delta]-steps.reduce((n,k)=>n+x[k],0))*100)/100)+'\n\nHypothetical vs new\n'+sc.map(s=>s+' '+money(x[key(s)])+' ('+money(x[s+' change vs current $'])+', '+x[s+' change vs current %']+')').join('\n')
 }
+
 // All figures come from the embedded policy snapshot and synthetic rating tables.
 const book={"base":1000.0,"levels":[1,1,1.0,1.02],"factors":{"Coverage: Basic":[1.0,1.0,1.0,1.0],"Coverage: Plus":[1.5,1.5,1.5,1.5],"Deductible: 500":[1.0,1.0,1.0,1.0],"Deductible: 1000":[0.9,0.87,0.89,0.87],"Territory: Coastal":[1.2,1.62,1.38,1.5],"Territory: Inland":[1.0,1.0,1.0,1.0],"Territory: Rural":[1.0,0.76,0.85,0.78],"Tier: Standard":[1.0,1.0,1.0,1.0],"Tier: Elevated":[1.2,1.38,1.32,1.26],"Tier: Preferred":[0.95,0.81,0.88,0.83]}}
 const bands=book.bands||[['Critical',30,25000],['High',20,15000],['Medium',10,5000]]
 const levels=['Critical','High','Medium','Low']
 const attrs=book.attrs||['Exposure','Coverage','Deductible','Territory','Tier']
 const term=(x,k,before=false)=>x.terms[k][before?0:1]
+for(const x of rows){
+ const factorLines=attrs.map(k=>{
+  const oldValue=term(x,k,true),newValue=term(x,k)
+  const oldFactor=k==='Exposure'?1:book.factors[k+': '+oldValue][0]
+  const newFactor=k==='Exposure'?1:book.factors[k+': '+newValue][1]
+  const pct=oldFactor?100*(newFactor-oldFactor)/oldFactor:0
+  const status=Math.abs(pct)<.005?'Unchanged':pct>0?'Increased':'Decreased'
+  const formatted=(pct>=0?'+':'')+pct.toFixed(2)+'%'
+  return (k==='Tier'?'Risk tier':k)+' factor '+oldFactor.toFixed(2)+' → '+newFactor.toFixed(2)+' ('+status+' '+formatted+')'
+ })
+ x.Terms+=(x.Terms?' · ':'')+factorLines.join(' · ')
+}
 const percent=n=>n.toFixed(2)+'%'
 const num=n=>n.toLocaleString('en-US',{maximumFractionDigits:3})
 const countLabel=n=>n+' '+(n===1?'policy':'policies')

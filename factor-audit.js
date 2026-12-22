@@ -53,11 +53,6 @@
     })
   }
 
-  const originalDetail=typeof window.detail==='function'?window.detail:null
-  if(originalDetail){
-    window.detail=function(x){return originalDetail(x)+auditForPolicy(x)}
-  }
-
   const nativeFetch=window.fetch
   window.fetch=function(url,options){
     if(url==='/interpret'&&options&&options.body){
