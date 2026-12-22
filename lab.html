@@ -1,0 +1,165 @@
+<style>
+main{max-width:1580px;padding-top:21px}
+header{padding:13px 4%}
+.stats{margin:16px 0}.stats div{padding:14px 18px}.stats strong{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#workspaceGrid{align-items:flex-start;gap:16px}
+#workspaceGrid article{width:61%;min-width:0}
+#workspaceGrid aside{position:sticky;top:10px}
+#tools{gap:3px;margin:0 0 14px;align-items:center}
+#tools button{border-color:transparent;color:#425b6a;background:transparent;padding:9px 13px;font-size:14px}
+#tools .selected,#tools button:hover{background:#173d4b;color:white}
+#sourceTag{margin-left:auto;color:#516978;font-size:13px;font-weight:600}
+#review{font-size:14px;line-height:1.48}
+#review h2{margin:0;font-size:20px;letter-spacing:-.02em}
+#review p{margin:5px 0 13px}
+#review h3{font-size:15px;margin:17px 0 7px}
+#review label,.assist label{font-size:13px;letter-spacing:0}
+#review select{padding:7px 9px;border:1px solid #ccdade;border-radius:8px;background:#fff;color:#234655;font:inherit;max-width:100%}
+#review a{color:#06605c;text-underline-offset:3px;font-weight:600}
+#review nav{align-items:center}
+#review .overflow{overflow:auto;max-height:375px}
+#review td,#review th{padding:8px 7px}
+#review th{z-index:1}
+#review input[type=number]{display:block;width:100%;margin-top:4px;padding:7px 9px;font-weight:500;color:#162c3c;font-size:16px}
+#review input:invalid{border:2px solid #b44119}
+#review input[type=file]{width:100%;font-size:14px;margin:12px 0}
+#review button,.assist label{cursor:pointer}
+#review .primary{background:#096a64;color:white}
+#review .primary:hover{background:#164f50}
+.separator{border-top:1px solid #dfe8eb;margin:15px 0}
+.inset{background:#eef6f5;padding:12px 14px;border-radius:10px;color:#1b4746;white-space:pre-line;overflow-wrap:anywhere}
+.issue{color:#a23313;white-space:pre-line}
+.assist{padding-top:8px;border-top:1px solid #e5edee;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.assist small{font-size:12px;letter-spacing:0;font-weight:400;color:#506473}
+.assist input{margin:0;accent-color:#076e68;vertical-align:middle}
+#factorGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:9px;margin:13px 0}
+#factorGrid label{display:block}
+#factorGrid small{font-weight:400;color:#506473;letter-spacing:0}
+#factorGrid input{font-variant-numeric:tabular-nums}
+#distribution{display:flex;align-items:stretch;gap:5px;padding-top:7px}
+#distribution button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:1;min-width:0;padding:4px 0;background:white;border:1px solid transparent;border-radius:4px;color:#233f4e;font-variant-numeric:tabular-nums}
+#distribution button:hover,#distribution .chosen{background:#edf5f5;border-color:#8cbcb8}
+#distribution i{display:block;width:80%;border-radius:4px 4px 0 0;background:#13807a}
+#distribution span{padding-top:4px;color:#516978;font-size:11px;white-space:nowrap}
+#distribution strong{padding-bottom:3px}
+#distResult{margin:6px 0;color:#446272;overflow-wrap:anywhere;max-height:106px;overflow:auto;font-size:13px}
+#heat td{padding:4px}
+#heat button{width:100%;padding:7px 9px;border:none;text-align:center;border-radius:5px;color:inherit}
+#heat button:focus,#heat button:hover{outline:2px solid #163343;outline-offset:-2px}
+#waterfall{font-variant-numeric:tabular-nums;font-size:13px;margin:14px 0}
+#waterfall>div{display:grid;grid-template-columns:120px 1fr 112px;align-items:center;gap:9px;min-height:30px}
+#waterfall div>i{height:18px;position:relative;background:#f1f5f5}
+#waterfall i>i{position:absolute;height:100%;min-width:2px;border-radius:2px}
+#waterfall span:last-child{text-align:right}
+#waterfall>div:first-child,#waterfall>div:last-child{font-weight:700}
+#managerSummary,#aiDraft{white-space:pre-line;overflow-wrap:anywhere}
+#managerSummary{margin:12px 0}
+#aiDraft{margin-top:12px}
+#review details{margin:8px 0 12px}
+#analysisPrint{display:none}
+@media(max-width:1050px){
+ #workspaceGrid article{width:55%}
+ #tools button{padding:8px 10px}
+}
+@media(max-width:950px){
+ #workspaceGrid article{width:100%}#workspaceGrid aside{position:static}
+ #workspaceGrid.open{flex-direction:column}
+ #sourceTag{margin-left:5px}
+ #tools{gap:4px}
+}
+@media(max-width:520px){
+ #tools button{padding:8px;font-size:13px}
+ #sourceTag{display:block;width:100%}
+ #review h2{font-size:18px}
+ #distribution{gap:1px}
+ #distribution span{font-size:10px;letter-spacing:-.3px}
+ #waterfall>div{grid-template-columns:92px 1fr 94px;gap:4px;font-size:12px}
+ .stats label{letter-spacing:0}
+ #review nav button{padding:8px 9px}
+}
+@media print{
+ header,main>*:not(#analysisPrint){display:none!important}
+ body{background:white;color:#112d3e}
+ main{padding:0}
+ #analysisPrint{display:block;font-size:9pt}
+ #analysisPrint p{white-space:pre-line;color:#243c49;line-height:1.23;margin:6pt 0}
+ #analysisPrint table{font-size:8pt}
+ #analysisPrint td,#analysisPrint th{padding:1.95pt 3pt;line-height:1.24;position:static}
+ #analysisPrint tr{break-inside:avoid}
+ #analysisPrint h2{break-after:avoid;margin:8pt 0 4pt;font-size:12pt} #analysisPrint h1{font-size:18pt}
+ #analysisPrint .newpage{break-before:page}
+ @page{size:A4 landscape;margin:12mm}
+}
+</style>
+<nav id=tools aria-label="Analysis workspace">
+ <button class=selected data-pane=basePanel>Portfolio</button>
+ <button data-pane=impactPanel>Impact charts</button>
+ <button data-pane=casePanel>Scenario lab</button>
+ <button data-pane=reportPanel>Reports &amp; evidence</button>
+ <button data-pane=dataPanel>Import CSV</button>
+ <span id=sourceTag></span>
+</nav>
+<section id=analysisPrint></section>
+<section class=grid id=workspaceGrid><article>
+<div id=review hidden>
+ <section id=impactPanel hidden>
+  <h2>Where premiums moved</h2>
+  <p>Compare the full premium change with the effect of the new rating factors on like-for-like terms.</p>
+  <nav><select id=chartBasis aria-label="Change basis"><option>Observed change</option><option>Rating only</option></select><select id=chartSegment aria-label="Distribution segment"></select></nav>
+  <h3 id=distTitle></h3>
+  <div id=distribution></div>
+  <div id=distResult aria-live=polite></div>
+  <h3>Severity by segment</h3>
+  <p>Darker cells indicate a larger share of the segment. Select a count to see the policies.</p>
+  <div class=overflow><table id=heat></table></div>
+  <div id=heatResult aria-live=polite></div>
+  <div class=separator></div>
+  <nav><h2>Premium waterfall</h2><select id=waterScope aria-label="Waterfall scope"></select></nav>
+  <p>Running premium in dollars. Teal steps decrease the premium and amber steps increase it. The chart scales to the range of the running totals.</p>
+  <div id=waterfall></div><div class=inset id=waterNote></div>
+ </section>
+ <section id=casePanel hidden>
+  <h2>Scenario lab</h2>
+  <p>Test hypothetical rates on new policy terms. Start from a plan, then adjust any multiplier. All results compare with the new premium.</p>
+  <nav id=presetButtons><button data-plan=1>Reset to new</button><button data-plan=2>Load A</button><button data-plan=3>Load B</button><button id=sampleCase>Try combined example</button></nav>
+  <div id=factorGrid></div>
+  <details><summary>Assumptions and limits</summary>Multipliers range from 0.1 to 3 with four decimal places. A blank cap leaves the premium uncapped. Each factor or cap command in chat starts again at the new rates. Use the controls to combine changes. A cap of 20 limits each simulated premium to 120% of its old premium, including changes in exposure or selections. It can offset non-rating changes. No floors, revenue balancing or rate adequacy checks apply. All changes are temporary.</details>
+  <p class=issue role=alert id=caseError></p>
+  <div id=caseResults>
+   <div id=caseNote class=inset aria-live=polite></div>
+   <h3>Portfolio trade-offs</h3>
+   <div class=overflow><table id=trade></table></div>
+   <h3>Custom results by segment</h3>
+   <div class=overflow><table id=segmentCase></table></div>
+   <h3>Policyholder impact</h3>
+   <nav><select id=caseFilter aria-label="Scenario result filter"><option>All policies</option><option>Higher</option><option>Lower</option><option>Unchanged</option><option>Capped</option></select><button id=caseDownload>Export all results</button></nav>
+   <div class=overflow><table id=caseTable></table></div>
+   <p id=caseCount></p>
+  </div>
+ </section>
+ <section id=reportPanel hidden>
+  <h2>Reports &amp; evidence</h2>
+  <p>Export the active synthetic portfolio and scenario. The evidence brief documents the original 30-policy demonstration.</p>
+  <nav><button class=primary id=exportCsv>Results CSV</button><button id=printResults>Print / Save PDF</button><a href="evidence.pdf" download>04.D2 brief (PDF)</a></nav>
+  <h3>Validation</h3><div class=inset id=checks></div>
+  <h3>Executive summary</h3>
+  <div id=managerSummary></div>
+  <nav><button id=genSummary>Generate AI summary</button><button id=readSummary>Read summary aloud</button></nav>
+  <div id=speechNote role=status></div><div id=aiDraft role=status></div>
+  <p>AI drafts use a built-in, constrained language model when the browser model is unavailable. Verify drafts against the calculated totals. The calculated summary stays available without a browser model. Only a person can authorize pricing decisions.</p>
+  <details><summary>Rating assumptions and scenario versions</summary><div class=overflow><table id=factorTable></table></div></details>
+ </section>
+ <section id=dataPanel hidden>
+  <h2>Import a synthetic portfolio</h2>
+  <p>Use the sample CSV as a template. The browser recalculates premiums and all factor effects locally. Files stay in this tab. Use fictional data only.</p>
+  <nav><button id=csvTemplate class=primary>Download sample CSV</button><button id=restore>Restore 30 policies</button></nav>
+  <input type=file accept=".csv,text/csv" id=importCSV aria-label="Select synthetic CSV">
+  <div id=importNote role=status></div>
+  <h3>File checks</h3>
+  <p>Use 1–999 rows, unique SYN-001 to SYN-999 IDs, the exact template headers and the factor categories below. Segment must equal new territory. Use exposure from 0.01 to 10,000 with up to four decimals. Enter plain numbers without thousands separators. Leave both premium cells blank to compute them or supply amounts to verify to the cent.</p>
+  <p>A valid import replaces this session’s portfolio, clears chat and resets the lab. The predictive estimates only cover the original sample. Reload to restore it.</p>
+  <div class=overflow><table id=inputFactors></table></div>
+ </section>
+</div>
+<div id=basePanel>

@@ -1,0 +1,328 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Meridian · Rating copilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#162c3c;font:15px/1.5 system-ui}header{background:#102d3f;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}b{font-size:19px}small,label{font-size:12px;letter-spacing:.06em;font-weight:600}header small{color:#9fdfd6}main{max-width:1420px;margin:auto;padding:26px 4%}h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.04em;margin:0}p{margin:4px 0 18px;color:#526878}.stats,.grid,form,nav{display:flex;gap:12px}.stats{margin:22px 0;flex-wrap:wrap}.stats div,article,aside{background:white;border:1px solid #dbe3e6;border-radius:15px;padding:18px}.stats div{flex:1;min-width:155px}.stats strong{display:block;font-size:23px;letter-spacing:-.03em}label{color:#516978}.grid{gap:20px}article{width:59%}aside{flex:1;min-width:0;display:flex;flex-direction:column}h2{font-size:19px;margin:0 0 12px}button,input{font:inherit;padding:9px 12px;border:1px solid #d7e2e6;border-radius:9px;background:white;color:#165461;cursor:pointer}button{font-size:13px;font-weight:600}button:hover,.active,form button{background:#076e68;color:white}nav{flex-wrap:wrap;gap:6px}.scroll{overflow:auto;height:430px;margin-top:14px}table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:11px 8px;border-bottom:1px solid #edf1f2}th{position:sticky;top:0;background:#eef4f6;color:#526878}td:first-child,th:first-child{text-align:left}tr[data-i]{cursor:pointer}tr:hover{background:#f1faf8}.up{color:#ae421b}.down{color:#00786b}#log{height:335px;overflow:auto;flex:auto}#log div{background:#eff5f6;border-radius:12px;padding:13px;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}#log .ask{background:#105e60;color:white;margin-left:15%}form{margin-top:10px}input{flex:1;min-width:0;cursor:text}details{margin-top:18px;font-size:14px}summary{cursor:pointer;font-weight:600}@media(max-width:950px){.grid{flex-direction:column-reverse}article,aside{width:100%}header small{max-width:50%}.stats strong{font-size:19px}}
+.voiceBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.voiceBar button{display:inline-flex;align-items:center;gap:6px;padding:8px 11px}
+.voiceBar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.voiceBar label{display:flex;align-items:center;letter-spacing:0;font-size:13px;gap:6px;cursor:pointer}
+.voiceBar input{cursor:pointer;accent-color:#076e68;margin:0;width:16px;height:16px}
+#talk{background:#e3f6f2;color:#065b54;border-color:#b5ded6}
+#talk:hover,#listen:hover{background:#076e68;color:white}
+.voiceBar button:disabled,#talk:disabled{background:#f0f4f5;color:#61707a;cursor:default;border-color:#dbe3e6}
+#talk[aria-pressed=true],#listen[aria-pressed=true]{background:#963c28;color:white;border-color:transparent}
+#voiceStatus,.voiceNotice{font-size:12px;line-height:1.4;color:#526878;margin:6px 0 0}
+#voiceStatus:empty{display:none}
+#voiceStatus{font-weight:600;color:#125b60}
+#voiceStatus[data-error=true]{color:#983c20}
+#ai{margin-top:10px;letter-spacing:0}
+@media(max-width:500px){.voiceBar{gap:7px}.voiceBar button{padding:8px}.voiceBar label{font-size:12px}#q{font-size:16px;padding:8px}}
+.chatTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.chatTop h2{margin:0}.chatTop button{border:none;padding:6px;background:#eef6f5;color:#115d58}
+#log{scrollbar-gutter:stable}
+@media(max-width:420px){.chatTop h2{font-size:16px}}
+#stats div:last-child strong{font-size:clamp(14px,1.46vw,21px);line-height:1.45}
+.portfolios{display:flex;gap:5px;margin:0 0 13px}.portfolios a{padding:7px 13px;border:1px solid #b7d1d2;border-radius:8px;font-weight:650;font-size:14px;text-decoration:none;color:#13575a;background:white}
+.portfolios a[aria-current],.portfolios a:hover{background:#086b65;color:white;border-color:#086b65}
+.portfolios a:focus-visible{outline:3px solid #d6864a}
+</style>
+<header><b>◈ &nbsp; Meridian</b><small>SYNTHETIC P&amp;C &nbsp; / &nbsp; REVIEW ONLY</small></header>
+<main><nav class=portfolios aria-label="Choose a synthetic portfolio">PORTFOLIO_SWITCH</nav><h1>Rating dislocation analysis</h1><p>Compare rating versions and investigate policy changes. All scenarios are hypothetical and require actuarial review.</p>
+<section class=stats id=stats></section>
+LAB_UI
+<nav id=tabs></nav><div class=scroll><table id=tbl></table></div><small id=hint></small></div></article>
+<aside><div class=chatTop><h2>✧ &nbsp; Rating copilot</h2><button type=button id=clearChat>New chat</button></div><div id=log aria-live=polite></div><nav id=chips></nav>
+<form id=chat><input id=q aria-label="Question" placeholder="Ask about the data…" required maxlength=400><button>Send ↑</button></form>
+<div class=voiceBar role=group aria-label="Voice chat">
+  <button type=button id=talk aria-pressed=false aria-describedby="voiceNotice voiceStatus">
+    <svg aria-hidden=true viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-3 0h6"/></svg>
+    <span>Talk</span>
+  </button>
+  <button type=button id=listen aria-pressed=false>
+    <svg aria-hidden=true viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg>
+    <span>Play reply</span>
+  </button>
+  <label><input type=checkbox id=speakReplies checked>Speak replies</label>
+</div>
+<div id=voiceStatus role=status aria-live=polite></div>
+<p class=voiceNotice id=voiceNotice>Type a question or tap Talk to send one English question by voice. Your browser may process speech online. Use synthetic data only.</p>
+<div class=assist><label><input type=checkbox id=aiMode> AI explanations</label> <button type=button hidden id=installModel>Download browser model (several GB)</button><small id=aiState role=status>Local model ready</small></div>
+<label id=ai hidden><input type=checkbox id=useai> Add a local AI interpretation via Ollama</label></aside></section>
+<details><summary>What can I ask?</summary>
+<p>Ask for totals, averages, medians, percentiles, counts, rankings and comparisons. Specify old or new values, a group, a threshold or a policy ID. A premium without a version means new premium. Percentage changes use the starting premium. Averages treat policies equally.</p>
+<nav id=examples aria-label="Example questions"></nav>
+<p>Use “those policies” for the last result or choose New chat to reset. Check the filters in the answer. AI explanations use a small, constrained local model on the selected policies or an available browser model. With AI enabled, a supported browser model may rephrase a question the calculator cannot match. The chatbot shows that interpretation. The calculator uses the synthetic data for all figures.</p>
+</details>
+<details><summary>Calculation method, thresholds and limits</summary>
+Premium = $1,000 × exposure × coverage × deductible × territory × tier × scenario level. Changes use old premium as denominator. Alternatives use new premium and new terms. A moderates territory and tier adjustments at level 1.00. B uses different territory and tier factors at level 1.02. See synthetic.xlsx for every multiplier. Each bridge updates exposure, then rates on old terms, then selections in the listed factor order. Interaction allocation depends on order. Critical ≥30% or $25,000, High ≥20% or $15,000, Medium ≥10% or $5,000, else Low, using absolute movements. Estimates are exploratory. No quotes, approvals or customer updates.</details></main>
+<script>
+const rows=DATA_ROWS, old='Old premium $',cur='New premium $',delta='Change $',rate='Rating assumption impact $',id='Policy ID',mat='Materiality'
+const money=x=>(Math.abs(x)<0.005?0:x).toLocaleString('en-US',{style:'currency',currency:'USD'}), pct=x=>(x>0?'+':'')+(100*x).toFixed(2)+'%',sum=(k,r=rows)=>r.reduce((a,b)=>a+b[k],0),critical=r=>r.filter(x=>x[mat]=='Critical').length
+const groups=[...new Set(rows.map(r=>r.Segment))], group=g=>rows.filter(r=>r.Segment==g),sc=['Scenario A','Scenario B'],key=s=>s+' premium $'
+const getMetrics=()=>[['Old premium',money(sum(old))],['New premium',money(sum(cur))],['Net movement',pct(sum(delta)/sum(old))],['Critical policies',critical(rows)+' observed · '+rows.filter(x=>x['Rate only materiality']==='Critical').length+' rating only']]
+stats.innerHTML=getMetrics().map(([a,b])=>'<div><label>'+a+'</label><strong>'+b+'</strong></div>').join('')
+function summary(r){return [r.length,money(sum(old,r)),money(sum(cur,r)),money(sum(delta,r)),pct(sum(delta,r)/sum(old,r)),critical(r)]}
+function scenario(s,r=rows){
+ let d=r.map(x=>x[key(s)]-x[cur]),net=sum(key(s),r)-sum(cur,r)
+ return [s,money(sum(key(s),r)),money(net),pct(net/sum(cur,r)),d.filter(v=>v>0).length,d.filter(v=>v<0).length,d.filter(v=>!v).length]
+}
+const views=['Policies','Segments','Scenarios','Estimates']
+function show(v){
+ let list=[...rows].sort((a,b)=>Math.abs(b[delta])-Math.abs(a[delta])), h,body
+ if(v==0){h=['Policy','Segment','Old','New','Change','Δ %','Observed','Rating only'];body=list.map(x=>[x[id],x.Segment,money(x[old]),money(x[cur]),money(x[delta]),x['Change %'],x[mat],x['Rate only materiality']])}
+ if(v==1){h=['Segment','Count','Old','New','Net','Δ %','Critical','Rating only'];body=groups.map(g=>[g,...summary(group(g)),group(g).filter(x=>x['Rate only materiality']==='Critical').length])}
+ if(v==2){h=['Plan','Total','vs new','Δ %','Up','Down','Flat'];body=sc.map(s=>scenario(s))}
+ if(v==3&&rows[0].MAE===undefined)v=0
+ if(v==3){h=['Policy','Estimated rate Δ','Exact rate Δ'];body=list.map(x=>[x[id],pct(x.Estimate),pct(x[rate]/(x[old]+x['Exposure impact $']))])}
+ if(v===4){h=['Policy','Vehicle','Make and model','Year','Miles','Limit','Discount','New'];body=list.map(x=>[x[id],x.terms.Vehicle[1],x.Make+' '+x.Model,x['Model year'],x['New annual miles'],money(x.terms.Limit[1]),x.terms.Discount[1],money(x[cur])])}
+ tbl.replaceChildren()
+ for(let [i,row] of [h,...body].entries()){
+ let tr=tbl.insertRow()
+ if(i && (v==0||v==3||v==4)){tr.dataset.i=i;tr.onclick=()=>ask('Explain '+row[0])}
+ row.forEach(a=>{let t=document.createElement(i?'td':'th');t.textContent=a;if(i&&String(a).endsWith('%'))t.className=parseFloat(a)>0?'up':parseFloat(a)<0?'down':'';tr.append(t)})
+ }
+ hint.textContent=['Select a policy for its factor breakdown. Severity compares full movement with the rating update alone.','Percentages use segment totals. Critical counts use observed changes.','Hypothetical changes against new premiums on identical terms.','Leave-one-out random forest • mean absolute error '+((rows[0].MAE||0)*100).toFixed(2)+' percentage points. Small sample, high uncertainty.','New terms shown. Select a vehicle to see its rating breakdown.'][v]
+ Array.from(tabs.children).forEach((b,i)=>b.className=i==v?'active':'')
+}
+function button(parent,t,fn){let b=document.createElement('button');b.textContent=t;b.onclick=fn;parent.append(b)}
+views.forEach((t,i)=>button(tabs,t,()=>show(i)));show(0)
+function detail(x){
+ let steps=Object.keys(x).filter(k=>/ rate \$| selection impact \$|^Exposure impact/.test(k)&&x[k])
+ return x[id]+' · '+x.Segment+' · '+x[mat]+'\n'+money(x[old])+' → '+money(x[cur])+' ('+money(x[delta])+', '+x['Change %']+')\n'+(book.auto?describeCar(x)+'\n':'')+x.Terms+'\n\nRating update '+money(x[rate])+' ('+x['Rate only %']+', '+x['Rate only materiality']+') · Other changes '+money(x[delta]-x[rate])+'\n'+['Exposure impact $',...steps.filter(k=>k.includes(' rate ')),...steps.filter(k=>k.includes(' selection '))].filter(k=>x[k]).map(k=>k.slice(0,-1)+money(x[k])).join('\n')+'\nReconciliation residual '+money(Math.round((x[delta]-steps.reduce((n,k)=>n+x[k],0))*100)/100)+'\n\nHypothetical vs new\n'+sc.map(s=>s+' '+money(x[key(s)])+' ('+money(x[s+' change vs current $'])+', '+x[s+' change vs current %']+')').join('\n')
+}
+QUERY_CODE
+VEHICLE_CODE
+ENGINE_CODE
+LOCAL_AI_CODE
+function say(s,c=''){let d=document.createElement('div');d.className=c;d.textContent=s;log.append(d);log.scrollTop=Math.min(log.scrollHeight-log.clientHeight,d.offsetTop-log.offsetTop);return d}
+let turn=0
+async function ask(t,fromVoice=false){
+ const token=++turn
+ if(!t.trim())return
+ voice.cancel()
+ say(t,'ask')
+ if(!fromVoice)q.value=''
+ const lastSelection=previous
+ let a=answer(t)
+ if(a===clarify&&window.LanguageModel&&document.getElementById('aiMode').checked){
+   const pending=say('Checking another phrasing on this device…')
+   const paraphrase=await localParaphrase(t)
+   pending.remove()
+   if(token!==turn)return
+   if(paraphrase){
+     const computed=answer(paraphrase)
+     if(computed!==clarify)a='Interpreted on device as “'+paraphrase+'”\n'+computed
+   }
+ }
+ say(a)
+ voice.reply(a)
+ if(document.getElementById('aiMode').checked&&a!==clarify)draftReply(a,token,previous!==lastSelection?previous?.r?.slice():null)
+ if(!ai.hidden&&useai.checked){let d=say('Reading the evidence…');try{let res=await fetch('/interpret',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({evidence:a})});if(!res.ok)throw Error();d.textContent='AI draft · verify against figures above\n'+(await res.json()).response}catch{d.textContent='Local model unavailable. Calculated results remain available.'}}}
+// Use the calculated answer for speech. Optional AI drafts are shown separately.
+function spokenText(answerText){
+ const selected=rows.find(x=>answerText.includes('Reconciliation residual')&&answerText.startsWith(x[id]+' · '))
+ let text=answerText
+ if(selected){
+   const x=selected
+   const movement=x[delta]===0?'stayed at '+money(x[cur]):
+     'went '+(x[delta]>0?'up':'down')+' by '+money(Math.abs(x[delta]))+', or '+x['Change %'].replace(/^[+-]/,'')+', to '+money(x[cur])
+   const driver=(x['Largest driver']||'None').replace(/ (?:impact )?\$$/,'')
+   text=x[id]+', '+x.Segment+'. The premium '+movement+'. Severity is '+x[mat]+'.'
+   if(driver!=='None')text+=' The largest driver was '+driver+', at '+money(x['Largest driver impact $'])+'.'
+   text+=' The rating update alone contributed '+money(x[rate])+'.'
+ } else if(/\nSYN-\d{3}(?:, |$)/.test(text)){
+   text=text.split('\n')[0]+'. The matching policies are listed in the chat.'
+ } else if(text.includes('hypothetical vs new')){
+   text=text.replace('hypothetical vs new','hypothetical scenarios compared with the new premium of')
+     .replace(/(Scenario [AB]) ([$\d,.]+) \(/g,'$1 totals $2, a change of (')
+ }
+ const lines=text.split('\n').filter(Boolean)
+ if(lines.length>8&&!answerText.startsWith('Synthetic portfolio · ')&&!text.includes('hypothetical vs new'))text=lines.slice(0,5).join('\n')+'. More details are in the chat.'
+ return text.trim()
+    .replace(/SYN-(\d+)/g,(_,n)=>'policy '+Number(n))
+    .replace(/-\$/g,'minus $').replace(/([+-])(\d+(?:\.\d+)?)%/g,(_,sign,n)=>(sign==='-'?'minus ':'plus ')+n+' percent')
+    .replace(/\$([\d,]+)(?:\.(\d{2}))?/g,(_,dollars,cents)=>dollars+' dollars'+(Number(cents)?' and '+Number(cents)+' cents':''))
+    .replace(/%/g,' percent').replace(/≥/g,'at least ').replace(/×/g,' times ').replace(/ · /g,', ')
+    .replace(/\n+/g,'. ').replace(/\.\. /g,'. ')
+}
+
+const voice=(()=>{
+ const mic=document.getElementById('talk')
+ const play=document.getElementById('listen')
+ const auto=document.getElementById('speakReplies')
+ const status=document.getElementById('voiceStatus')
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
+ const synth=window.speechSynthesis
+ const canTalk=!!Recognition && window.isSecureContext
+ const canPlay=!!synth && !!window.SpeechSynthesisUtterance
+ auto.checked=canPlay
+ try{if(localStorage.getItem('meridian.speakReplies')==='off')auto.checked=false}catch{}
+ let recording=null, utterance=null, timer, latest=''
+ const unavailable=[
+   !canTalk && 'Voice input needs a compatible browser such as Chrome on localhost or HTTPS. You can still type.',
+   !canPlay && 'Spoken replies are unavailable in this browser.'
+ ].filter(Boolean).join(' ')
+
+ function notify(message='',error=false){
+   status.textContent=message||unavailable
+   status.dataset.error=String(error)
+ }
+ function controls(){
+   mic.disabled=!canTalk
+   play.disabled=!canPlay||!latest||!!recording
+   auto.disabled=!canPlay
+   mic.setAttribute('aria-pressed',String(!!recording))
+   play.setAttribute('aria-pressed',String(!!utterance))
+   mic.querySelector('span').textContent=recording?'Cancel':'Talk'
+   play.querySelector('span').textContent=utterance?'Stop':'Play reply'
+ }
+ function cancel(){
+   clearTimeout(timer)
+   const active=recording
+   recording=null
+   if(active){try{active.abort()}catch{}}
+   if(utterance){utterance=null;synth.cancel()}
+   controls()
+   notify()
+ }
+ function read(){
+   if(!canPlay||recording||!latest)return
+   cancel()
+   // Keep each utterance short for browser voices that time out on long messages.
+   const chunks=spokenText(latest).match(/.{1,135}(?:[.!?]\s+|$)|.{1,135}(?:\s+|$)|.{1,135}/g)||[]
+   function next(){
+     if(!chunks.length){utterance=null;controls();notify();return}
+     const u=new SpeechSynthesisUtterance(chunks.shift().trim())
+     utterance=u
+     u.lang='en-US'
+     u.onstart=()=>{
+       if(utterance!==u)return
+       clearTimeout(timer)
+       notify('Speaking…')
+     }
+     u.onend=()=>{
+       if(utterance!==u)return
+       clearTimeout(timer)
+       next()
+     }
+     u.onerror=event=>{
+       if(utterance!==u)return
+       clearTimeout(timer)
+       utterance=null
+       controls()
+       notify(event?.error==='not-allowed'
+         ? 'Your browser blocked automatic audio. Tap Play reply to listen.'
+         : 'Playback failed. Check your device’s English voice settings and tap Play reply to retry.',true)
+     }
+     controls()
+     notify('Starting audio…')
+     timer=setTimeout(()=>{
+       if(utterance!==u||synth.speaking)return
+       cancel()
+       notify('Audio did not start. Tap Play reply to listen.',true)
+     },8000)
+     try{
+       if(synth.paused)synth.resume()
+       synth.speak(u)
+     }catch{u.onerror()}
+   }
+   next()
+ }
+ function start(){
+   if(recording){cancel();notify('Canceled. No question sent.');return}
+   if(!canTalk)return
+   cancel()
+   try{
+     const rec=new Recognition()
+     recording=rec
+     rec.lang='en-US'
+     rec.continuous=false
+     rec.interimResults=true
+     rec.maxAlternatives=1
+     let finalText=''
+     rec.onstart=()=>{if(rec===recording)notify('Listening… Try “Explain policy thirty”.')}
+     rec.onresult=event=>{
+       if(rec!==recording)return
+       const results=Array.from(event.results)
+       const transcript=results.map(result=>result[0].transcript.trim()).join(' ').trim()
+       finalText=results.filter(result=>result.isFinal).map(result=>result[0].transcript.trim()).join(' ').trim()
+       notify('Heard “'+transcript+'”')
+       if(finalText){try{rec.stop()}catch{}}
+     }
+     rec.onerror=event=>{
+       if(rec!==recording)return
+       const messages={
+         'not-allowed':'Microphone access was denied. Allow it in site settings or type your question.',
+         'service-not-allowed':'Speech recognition is blocked. Try a supported browser on localhost or type your question.',
+         'no-speech':'No speech detected. Tap Talk to try again.',
+         'audio-capture':'No microphone available. Check your audio input or type your question.',
+         'network':'Speech recognition could not connect. Check your connection or type your question.',
+         'language-not-supported':'English speech recognition is unavailable on this device.'
+       }
+       cancel()
+       notify(messages[event.error]||'Voice input stopped. Please try again or type your question.',true)
+     }
+     rec.onend=()=>{
+       if(recording!==rec)return
+       clearTimeout(timer)
+       recording=null
+       controls()
+       if(!finalText)return notify('No question recognized. Tap Talk to try again.')
+       if(finalText.length>q.maxLength)return notify('Please ask a shorter question.',true)
+       ask(finalText,true)
+     }
+     controls()
+     notify('Waiting for microphone access…')
+     timer=setTimeout(()=>{
+       if(recording===rec){cancel();notify('Voice input timed out. Tap Talk to try again.')}
+     },30000)
+     rec.start()
+   }catch{
+     cancel()
+     notify('Could not start the microphone. Try Chrome on localhost or type your question.',true)
+   }
+ }
+ mic.onclick=start
+ play.onclick=()=>utterance?cancel():read()
+ auto.onchange=()=>{
+   try{localStorage.setItem('meridian.speakReplies',auto.checked?'on':'off')}catch{}
+   if(!auto.checked&&utterance)cancel()
+ }
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(recording||utterance))cancel()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()})
+ window.addEventListener('pagehide',cancel)
+ controls()
+ notify()
+ return {
+   cancel,
+   reply(text,shouldSpeak=true){
+     latest=text
+     controls()
+     if(shouldSpeak&&auto.checked)read()
+   }
+ }
+})()
+
+if(location.protocol=='http:'&&location.hostname=='127.0.0.1')ai.hidden=false
+chat.onsubmit=e=>{e.preventDefault();ask(q.value)}
+;['Average by segment','Compare scenarios','Explain SYN-030','Top 3 decreases','Observed vs model critical'].forEach(t=>button(chips,t,()=>ask(t)))
+const exampleBar=document.getElementById('examples')
+for(const example of ['Why are there 17 observed critical but 14 model-only critical?', 'Set Coastal factor to 1.40','Set Coastal to 1.40, reduce Elevated by 5% and cap increases at 20%','Reduce Elevated tier by 5%','Cap increases at 20%','Executive summary','How many premiums rose over 20%?','What is their average new premium?','Compare policies 4 and 12','Average new premium by tier','Why is policy 12 critical?','Which policy changed exposure?','What if Coastal premiums increase by 5%?']){
+ button(exampleBar,example,()=>{ask(example);log.scrollIntoView({block:'center'})})
+}
+let introduction=answer('summary')
+previous=null
+voice.reply(introduction,false)
+say('Try “How many premiums rose over 20%?” Then ask “What is their average new premium?”\n\n'+introduction)
+log.scrollTop=0
+document.getElementById('clearChat').onclick=()=>{
+ turn++
+ voice.cancel()
+ previous=null
+ log.replaceChildren()
+ q.value=''
+ voice.reply(introduction,false)
+ say(help)
+ q.focus()
+}
+LAB_CODE
+</script></html>
